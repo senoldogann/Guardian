@@ -119,25 +119,25 @@ test.describe("Navigation", () => {
   test("navigation between all views works", async ({ page }) => {
     await page.goto("/");
 
-    // Monitor view is default - check button has active styling
+    // Monitor view is default - the active nav item is marked with aria-current
     const monitorButton = page.getByRole("button", { name: /^Monitor$/i });
-    await expect(monitorButton).toHaveClass(/shadow/);
+    await expect(monitorButton).toHaveAttribute("aria-current", "page");
 
     // Switch to Guru
     const guruButton = page.getByRole("button", { name: /^Guru$/i });
     await guruButton.click();
-    await expect(guruButton).toHaveClass(/shadow/);
+    await expect(guruButton).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { name: "Guru Architect" })).toBeVisible();
 
     // Switch to Project Map
     const projectMapButton = page.getByRole("button", { name: /^Project Map$/i });
     await projectMapButton.click();
-    await expect(projectMapButton).toHaveClass(/shadow/);
+    await expect(projectMapButton).toHaveAttribute("aria-current", "page");
     await expect(page.locator("div.guardian-topbar-text").filter({ hasText: "Project Map" })).toBeVisible();
 
     // Back to Monitor
     await monitorButton.click();
-    await expect(monitorButton).toHaveClass(/shadow/);
+    await expect(monitorButton).toHaveAttribute("aria-current", "page");
   });
 });
 
@@ -252,7 +252,7 @@ test.describe("Guru Chat", () => {
     await page.getByRole("button", { name: /^Guru$/i }).click();
 
     // Chat input should be visible
-    const chatInput = page.getByPlaceholder(/Ask Guardian|Soru sor|Type your/i);
+    const chatInput = page.getByPlaceholder(/Ask the Guru|Guru'ya sor/i);
     await expect(chatInput).toBeVisible();
   });
 
@@ -297,7 +297,10 @@ test.describe("Settings Tabs Extended", () => {
     await page.goto("/");
     await page.getByTitle("Setup & Settings").click();
 
-    const embeddingTab = page.getByRole("button", { name: /Embedding/i });
+    // Scope to the settings nav: tab labels also appear in action buttons
+    // such as "Save Embedding Settings".
+    const settingsNav = page.getByRole("dialog").getByRole("navigation");
+    const embeddingTab = settingsNav.getByRole("button", { name: "Embedding", exact: true });
     if (await embeddingTab.count() > 0) {
       await embeddingTab.click();
       await expect(embeddingTab).toBeVisible();
@@ -308,9 +311,10 @@ test.describe("Settings Tabs Extended", () => {
     await page.goto("/");
     await page.getByTitle("Setup & Settings").click();
 
-    const tabNames = [/Provider/i, /Web Search/i, /Updates/i, /Export/i, /Embedding/i];
+    const settingsNav = page.getByRole("dialog").getByRole("navigation");
+    const tabNames = ["General", "Provider", "Embedding", "Web Search", "Updates", "Export"];
     for (const name of tabNames) {
-      const tab = page.getByRole("button", { name });
+      const tab = settingsNav.getByRole("button", { name, exact: true });
       if (await tab.count() > 0) {
         await tab.click();
         await expect(tab).toBeVisible();

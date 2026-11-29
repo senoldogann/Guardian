@@ -45,9 +45,9 @@ jobs:
           node-version: "22.x"
 
       - name: "Build guardian-cli"
-        run: |
-          cd guardian-cli
-          cargo build --release
+        # guardian-cli is a workspace member, so cargo builds into the root
+        # target/ by default; pin the target dir to the path the steps below use.
+        run: cargo build --release --manifest-path guardian-cli/Cargo.toml --target-dir guardian-cli/target
 
       - name: "Run guardian-cli scan (SARIF)"
         if: github.event_name == 'pull_request'
@@ -58,7 +58,8 @@ jobs:
             --out "$GUARDIAN_SARIF" \
             --offline \
             --scan-profile source \
-            --pr-gate off
+            --pr-gate off \
+            --release-gate off
 
       - name: "Upload SARIF"
         if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && (github.event.pull_request.head.repo.fork == false || github.event.pull_request.head.repo.full_name == github.repository)
@@ -71,6 +72,9 @@ jobs:
         if: github.event_name == 'pull_request' && (github.actor == 'dependabot[bot]' || (github.event.pull_request.head.repo.fork == true && github.event.pull_request.head.repo.full_name != github.repository))
         run: echo "Skipping SARIF upload for restricted pull_request token context."
 
+      # PR policy is critical=block (see "Write PR gate report"). The CLI's
+      # release gate defaults to strict, which blocks on any finding, so it is
+      # reported as a warning here and enforced by the release workflows.
       - name: "Run guardian-cli scan (JSON)"
         id: scan
         run: |
@@ -83,7 +87,8 @@ jobs:
             --emit-evidence "$GUARDIAN_EVIDENCE" \
             --offline \
             --scan-profile source \
-            --pr-gate critical-only
+            --pr-gate critical-only \
+            --release-gate warn
           echo "exit_code=$?" >> "$GITHUB_OUTPUT"
           set -e
 
