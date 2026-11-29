@@ -4,7 +4,8 @@ import { getDictionary } from "../../../lib/i18n";
 import { buildPageMetadata } from "../../../lib/seo";
 import { normalizeLocale, withLocale } from "../../../lib/locale";
 
-export const dynamic = "force-dynamic";
+// Release data is refreshed via ISR instead of rendering on every request.
+export const revalidate = 600;
 
 type Props = {
   params: Promise<{ locale: string }>;

@@ -8,7 +8,7 @@ import { buildPageMetadata } from "../../../../lib/seo";
 import { getDictionary } from "../../../../lib/i18n";
 import { normalizeLocale, type Locale, withLocale } from "../../../../lib/locale";
 
-export const revalidate = 60;
+export const revalidate = 600;
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;

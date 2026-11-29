@@ -135,7 +135,7 @@ async function githubFetch<T>(path: string): Promise<T | null> {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
       skipCircuitBreaker: true,
-      cache: "no-store",
+      next: { revalidate: 600 },
     });
 
     const duration = Date.now() - startTime;

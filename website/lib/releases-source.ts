@@ -8,6 +8,8 @@ type ReleaseSnapshot = {
 };
 
 const FALLBACK_TTL_MS = 60 * 1000;
+/** How long fetched release data stays in the Next.js data cache. */
+const RELEASES_REVALIDATE_SECONDS = 600;
 const SNAPSHOT_URL = "https://github.com/senoldogann/guardian-distribution/releases/latest/download/releases.json";
 const CACHE_RELEASE_LIMIT = 60;
 let fallbackCache: { expiresAt: number; releases: GithubRelease[] } | null = null;
@@ -37,7 +39,7 @@ export async function fetchReleaseSnapshot(limit = 40): Promise<GithubRelease[]>
   // Prefer the public snapshot file first to avoid GitHub API rate limits on client traffic.
   try {
     const response = await fetch(getSnapshotUrl(), {
-      cache: "no-store"
+      next: { revalidate: RELEASES_REVALIDATE_SECONDS }
     });
 
     if (response.ok) {

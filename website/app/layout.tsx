@@ -1,33 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
-import { DM_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SITE_URL } from "../lib/seo";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-dm-sans"
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-space-grotesk"
-});
-
-const THEME_INIT_SCRIPT = `(() => {
-  try {
-    const stored = window.localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const resolved = stored === "light" || stored === "dark" ? stored : (prefersDark ? "dark" : "light");
-    const root = document.documentElement;
-    root.classList.remove("light", "dark");
-    root.classList.add(resolved);
-  } catch {
-    document.documentElement.classList.add("dark");
-  }
-})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -85,19 +58,12 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const hdrs = await headers();
-  const localeHeader = hdrs.get("x-guardian-locale") ?? "en";
-  const lang = localeHeader.toLowerCase().startsWith("tr") ? "tr" : "en";
-
-  return (
-    <html lang={lang} className="scroll-smooth" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-      </head>
-      <body className={`${dmSans.variable} ${spaceGrotesk.variable} antialiased`}>
-        {children}
-      </body>
-    </html>
-  );
+/**
+ * Pass-through root layout. The `<html>` and `<body>` elements live in
+ * `app/[locale]/layout.tsx`, which reads the locale from route params so every
+ * page can be statically prerendered (reading request headers here would force
+ * dynamic rendering for the whole site).
+ */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return children;
 }
