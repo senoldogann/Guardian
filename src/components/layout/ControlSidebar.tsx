@@ -619,6 +619,7 @@ function NavRow({
     <button
       onClick={onClick}
       aria-label={label}
+      aria-current={active ? "page" : undefined}
       title={label}
       className={clsx(
         "w-full py-2.5 px-3 text-xs font-semibold tracking-wide rounded-lg transition-all flex items-center justify-between gap-3 cursor-pointer",
