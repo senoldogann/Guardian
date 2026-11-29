@@ -37,5 +37,6 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image).*)"],
+  // Only page routes need locale handling; skip API, OG images, Next assets and files.
+  matcher: ["/((?!api|og|_next|.*\\..*).*)"],
 };

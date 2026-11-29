@@ -58,8 +58,9 @@ test.describe("Homepage", () => {
   });
   
   test("should display demo videos", async ({ page }) => {
-    // Wait for page to fully load
-    await page.waitForLoadState("networkidle");
+    // The hero autoplay video keeps streaming, so "networkidle" can take
+    // 15s+; the DOM checks below only need the load event.
+    await page.waitForLoadState("load");
     
     // Check for video elements
     const videos = page.locator("video");
@@ -142,8 +143,8 @@ test.describe("Homepage", () => {
     });
     
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    
+    await page.waitForLoadState("load");
+
     // Filter out known harmless errors (e.g., favicon 404)
     const criticalErrors = errors.filter(
       (err) => !err.includes("favicon") && !err.includes("404")
@@ -198,8 +199,8 @@ test.describe("Homepage - Mobile", () => {
   
   test("should load mobile-optimized videos", async ({ page }) => {
     await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    
+    await page.waitForLoadState("load");
+
     // Check for mobile video sources
     const mobileSources = page.locator('video source[media*="max-width"]');
     

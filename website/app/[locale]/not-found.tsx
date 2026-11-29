@@ -1,12 +1,18 @@
+"use client";
+
 import Link from "next/link";
-import { headers } from "next/headers";
+import { useParams } from "next/navigation";
 import { ArrowLeft, FileQuestion, Home, Search } from "lucide-react";
 import { getDictionary } from "../../lib/i18n";
 import { normalizeLocale, withLocale } from "../../lib/locale";
 
-export default async function LocaleNotFoundPage() {
-  const hdrs = await headers();
-  const locale = normalizeLocale(hdrs.get("x-guardian-locale"));
+/**
+ * Locale-aware 404. Reads the locale from route params on the client instead of
+ * request headers, so it does not opt the locale segment into dynamic rendering.
+ */
+export default function LocaleNotFoundPage() {
+  const params = useParams<{ locale: string }>();
+  const locale = normalizeLocale(params?.locale);
   const dict = getDictionary(locale);
 
   const title = locale === "tr" ? "Sayfa bulunamadı" : "Page not found";

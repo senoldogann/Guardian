@@ -3,6 +3,8 @@ import { ChangelogPageView } from "../../../components/changelog/changelog-page-
 import { buildPageMetadata } from "../../../lib/seo";
 import { normalizeLocale, withLocale } from "../../../lib/locale";
 
+export const revalidate = 600;
+
 type Props = {
   params: Promise<{ locale: string }>;
 };
