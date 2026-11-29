@@ -1049,14 +1049,38 @@ mod tests {
 
     #[test]
     fn parse_severity_filter_handles_all_levels() {
-        assert_eq!(parse_severity_filter(&json!({})).unwrap(), SeverityFilter::All);
-        assert_eq!(parse_severity_filter(&json!({"severity": "all"})).unwrap(), SeverityFilter::All);
-        assert_eq!(parse_severity_filter(&json!({"severity": "low"})).unwrap(), SeverityFilter::Low);
-        assert_eq!(parse_severity_filter(&json!({"severity": "info"})).unwrap(), SeverityFilter::Low);
-        assert_eq!(parse_severity_filter(&json!({"severity": "medium"})).unwrap(), SeverityFilter::Medium);
-        assert_eq!(parse_severity_filter(&json!({"severity": "warning"})).unwrap(), SeverityFilter::Medium);
-        assert_eq!(parse_severity_filter(&json!({"severity": "high"})).unwrap(), SeverityFilter::High);
-        assert_eq!(parse_severity_filter(&json!({"severity": "critical"})).unwrap(), SeverityFilter::Critical);
+        assert_eq!(
+            parse_severity_filter(&json!({})).unwrap(),
+            SeverityFilter::All
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "all"})).unwrap(),
+            SeverityFilter::All
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "low"})).unwrap(),
+            SeverityFilter::Low
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "info"})).unwrap(),
+            SeverityFilter::Low
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "medium"})).unwrap(),
+            SeverityFilter::Medium
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "warning"})).unwrap(),
+            SeverityFilter::Medium
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "high"})).unwrap(),
+            SeverityFilter::High
+        );
+        assert_eq!(
+            parse_severity_filter(&json!({"severity": "critical"})).unwrap(),
+            SeverityFilter::Critical
+        );
         assert!(parse_severity_filter(&json!({"severity": "invalid"})).is_err());
     }
 
@@ -1083,17 +1107,38 @@ mod tests {
 
         // All/Low → Info, Warning, Critical
         assert!(critique_matches_filter(&make("info"), SeverityFilter::All));
-        assert!(critique_matches_filter(&make("warning"), SeverityFilter::All));
-        assert!(critique_matches_filter(&make("critical"), SeverityFilter::All));
+        assert!(critique_matches_filter(
+            &make("warning"),
+            SeverityFilter::All
+        ));
+        assert!(critique_matches_filter(
+            &make("critical"),
+            SeverityFilter::All
+        ));
 
         // Medium → Warning, Critical only
-        assert!(!critique_matches_filter(&make("info"), SeverityFilter::Medium));
-        assert!(critique_matches_filter(&make("warning"), SeverityFilter::Medium));
-        assert!(critique_matches_filter(&make("critical"), SeverityFilter::Medium));
+        assert!(!critique_matches_filter(
+            &make("info"),
+            SeverityFilter::Medium
+        ));
+        assert!(critique_matches_filter(
+            &make("warning"),
+            SeverityFilter::Medium
+        ));
+        assert!(critique_matches_filter(
+            &make("critical"),
+            SeverityFilter::Medium
+        ));
 
         // High/Critical → Critical only
-        assert!(!critique_matches_filter(&make("warning"), SeverityFilter::High));
-        assert!(critique_matches_filter(&make("critical"), SeverityFilter::High));
+        assert!(!critique_matches_filter(
+            &make("warning"),
+            SeverityFilter::High
+        ));
+        assert!(critique_matches_filter(
+            &make("critical"),
+            SeverityFilter::High
+        ));
     }
 
     #[test]
@@ -1110,7 +1155,10 @@ mod tests {
     #[test]
     fn parse_profile_defaults_to_standard() {
         assert_eq!(parse_profile(&json!({})), ScanProfile::default());
-        assert_eq!(parse_profile(&json!({"profile": "source"})), ScanProfile::Source);
+        assert_eq!(
+            parse_profile(&json!({"profile": "source"})),
+            ScanProfile::Source
+        );
     }
 
     #[test]
@@ -1175,9 +1223,8 @@ mod tests {
         assert_eq!(text_resp["content"][0]["text"], "hello");
 
         let json_resp = mcp_json_response(&json!({"key": "val"}));
-        let parsed: Value = serde_json::from_str(
-            json_resp["content"][0]["text"].as_str().unwrap()
-        ).unwrap();
+        let parsed: Value =
+            serde_json::from_str(json_resp["content"][0]["text"].as_str().unwrap()).unwrap();
         assert_eq!(parsed["key"], "val");
     }
 }
