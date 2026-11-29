@@ -691,7 +691,10 @@ fn language_specific_rules(batch: &[(String, String)]) -> String {
     if extensions.iter().any(|e| matches!(*e, "go")) {
         rules.push_str("- Go: Flag unchecked error returns. Flag goroutine leaks (no context cancellation). Check for race conditions in concurrent code. Verify deferred resource cleanup. Flag unbuffered channel operations without select. Check for nil pointer dereference after type assertions. Verify mutex lock/unlock pairs (defer unlock after lock). Flag string concatenation in loops (use strings.Builder).\n");
     }
-    if extensions.iter().any(|e| matches!(*e, "java" | "kt" | "kts")) {
+    if extensions
+        .iter()
+        .any(|e| matches!(*e, "java" | "kt" | "kts"))
+    {
         rules.push_str("- Java/Kotlin: Flag raw type usage. Check for unclosed resources (streams, connections). Verify null safety (Kotlin: avoid `!!`, Java: use Optional). Flag synchronized blocks with potential deadlocks. Check for mutable collections exposed via getters. Verify thread safety of shared state.\n");
     }
     if extensions.iter().any(|e| matches!(*e, "swift")) {

@@ -67,7 +67,7 @@ runs:
       run: |
         set -euo pipefail
         ACTION_ROOT="$(cd "$GITHUB_ACTION_PATH/../../.." && pwd)"
-        cargo build --release --manifest-path "$ACTION_ROOT/guardian-cli/Cargo.toml"
+        cargo build --release --manifest-path "$ACTION_ROOT/guardian-cli/Cargo.toml" --target-dir "$ACTION_ROOT/guardian-cli/target"
 
     - name: Run scan
       id: scan

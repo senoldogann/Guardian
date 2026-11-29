@@ -92,15 +92,12 @@ impl AuthState {
         // Fast path: read lock only (allows concurrent readers)
         {
             let guard = self.session.read().await;
-            if let Some(session) = guard.as_ref() {
-                let age_hours = chrono::Utc::now()
-                    .signed_duration_since(session.verified_at)
-                    .num_hours();
-                if age_hours <= SESSION_MAX_HOURS {
-                    return Some(session.user.clone());
-                }
-            } else {
-                return None;
+            let session = guard.as_ref()?;
+            let age_hours = chrono::Utc::now()
+                .signed_duration_since(session.verified_at)
+                .num_hours();
+            if age_hours <= SESSION_MAX_HOURS {
+                return Some(session.user.clone());
             }
         }
         // Slow path: session expired — acquire write lock to clear it

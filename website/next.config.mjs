@@ -29,6 +29,14 @@ const nextConfig = {
         destination: "/docs/get-started",
         permanent: true
       },
+      // Docs index has no content of its own; a config redirect is a real
+      // HTTP redirect at the CDN (a page-level redirect() in a prerendered
+      // page is served as a 200 with a meta refresh).
+      {
+        source: "/:locale(en|tr)/docs",
+        destination: "/:locale/docs/get-started",
+        permanent: false
+      },
       {
         source: "/favicon.ico",
         destination: "/icon.svg",

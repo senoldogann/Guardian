@@ -27,13 +27,6 @@ pub fn atomic_write(path: &Path, data: &[u8]) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Convenience wrapper: serialize `data` as pretty JSON and write atomically.
-pub fn atomic_write_json<T: serde::Serialize>(path: &Path, data: &T) -> anyhow::Result<()> {
-    let encoded = serde_json::to_string_pretty(data)?;
-    atomic_write(path, encoded.as_bytes())
-        .map_err(|e| anyhow::anyhow!("atomic write to {}: {}", path.display(), e))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,17 +49,6 @@ mod tests {
         fs::write(&target, "old").unwrap();
         atomic_write(&target, b"new").unwrap();
         assert_eq!(fs::read_to_string(&target).unwrap(), "new");
-    }
-
-    #[test]
-    fn test_atomic_write_json_roundtrip() {
-        let dir = tempfile::tempdir().unwrap();
-        let target = dir.path().join("config.json");
-        let data = serde_json::json!({"key": "value", "n": 42});
-        atomic_write_json(&target, &data).unwrap();
-        let read: serde_json::Value =
-            serde_json::from_str(&fs::read_to_string(&target).unwrap()).unwrap();
-        assert_eq!(read, data);
     }
 
     #[test]
